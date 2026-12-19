@@ -38,7 +38,7 @@ Quellen: [Software Overview](https://2d-datarecording.com/software-overview/) (n
 
 | Funktion | Stand | Anmerkung |
 |---|---|---|
-| Formelkanäle | Da | Filter, Ableitung, Integral, Bedingungen |
+| Formelkanäle | Da | Filter, Ableitung, Integral, Bedingungen; angelegt und geändert in der Kanalliste |
 | Formeldateien teilen, nach Import automatisch ausführen | Teil | Formeln gelten automatisch für alle Messungen, Austausch fehlt |
 | Tabellenfunktionen, Rundenfunktionen | Offen | |
 | IMU filtern und drehen ° | Offen | |

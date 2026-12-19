@@ -138,9 +138,11 @@ td.best::before { content: '★ '; }
 .slider { display: grid; grid-template-columns: 1fr 84px 24px; gap: 2px 8px; align-items: center; }
 .slider input[type='range'] { grid-column: 1 / -1; }
 .slider em { font-style: normal; color: var(--ink-2); }
-.formula { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-.formula .wide { flex: 1 1 320px; }
-code, .formula .wide input { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 12px; }
+.formula { display: grid; gap: 8px; } .formula .field, .formula .field > * { min-width: 0; width: 100%; }
+.formula .pair { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; } .formula summary { cursor: pointer; color: var(--ink-2); } .formula .hint { overflow-wrap: anywhere; }
+.formula textarea { border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 5px; padding: 5px 8px; resize: vertical; }
+.own { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; } .own p { display: grid; padding: 3px 2px; }
+code, .formula textarea { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 12px; }
 
 /* Dashboard: zuerst für das Handy entworfen, am Desktop zweispaltig. */
 .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 12px; max-width: 1240px; }
@@ -275,6 +277,7 @@ code, .formula .wide input { font-family: ui-monospace, 'SF Mono', Consolas, mon
   .channels { min-height: 0; } .list { max-height: 220px; flex: none; }
   .side { gap: 10px; padding: 12px 16px; }
   .side .menu { display: block; }
+  .formula input, .formula select, .formula textarea { font-size: 16px; }
   .side:not(.open) .session, .side:not(.open) .channels { display: none; }
   .dash { font-size: 14px; }
   .dash button { min-height: 42px; }

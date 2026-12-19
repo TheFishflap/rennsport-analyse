@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import type { Channel, Session } from '../core/types.ts'
-import { evaluate, FUNCTION_NAMES, type Formula } from '../core/formula.ts'
 import { findChannel, findRole, lapTrack, linspace, sampleAt } from '../core/signal.ts'
 import { formatLap, lapTime, sectorTimes } from '../core/laps.ts'
 import { histogram, spectrum, summarize } from '../core/stats.ts'
@@ -339,56 +338,6 @@ export function SimView({ picks, theme, range, onZoom }: ViewProps) {
         </div>
       </div>
       <Strip title="Geschwindigkeit" unit="km/h" x={x} lines={lines} height={280} theme={theme} xLabel="Weg" xUnit="m" onZoom={onZoom} />
-    </div>
-  )
-}
-
-// ------------------------------------------------------------------- Formeln
-const PRESETS: (Formula & { needs: string })[] = [
-  { name: 'Federgeschwindigkeit vorn', unit: 'mm/s', expr: 'diff(smooth([Suspension Position Front], 0.02))', needs: 'Suspension Position Front' },
-  { name: 'Federgeschwindigkeit hinten', unit: 'mm/s', expr: 'diff(smooth([Suspension Position Rear], 0.02))', needs: 'Suspension Position Rear' },
-  { name: 'Längsbeschleunigung', unit: 'g', expr: 'diff(smooth([GPS Speed], 0.2)) / 3.6 / g', needs: 'GPS Speed' },
-  { name: 'Querbeschleunigung aus Schräglage', unit: 'g', expr: 'tan([Lean Angle])', needs: 'Lean Angle' },
-  { name: 'Schlupf hinten', unit: '%', expr: 'if([Wheel Speed Front] > 30, ([Wheel Speed Rear] / [Wheel Speed Front] - 1) * 100, 0)', needs: 'Wheel Speed Rear' },
-]
-
-export function FormulaView({ session, formulas, errors, onChange }: { session: Session; formulas: Formula[]; errors: Map<string, string>; onChange: (f: Formula[]) => void }) {
-  const [draft, setDraft] = useState<Formula>({ name: '', unit: '', expr: '' })
-  const [error, setError] = useState('')
-  const submit = (f: Formula) => {
-    try {
-      const name = f.name.trim()
-      if (!name) throw new Error('Der Kanal braucht einen Namen.')
-      if (session.channels.some((c) => c.name === name && !c.derived)) throw new Error(`„${name}“ ist schon ein gemessener Kanal.`)
-      evaluate(f, session)
-      onChange([...formulas.filter((x) => x.name !== name), { ...f, name }])
-      setDraft({ name: '', unit: '', expr: '' })
-      setError('')
-    } catch (e) {
-      setError((e as Error).message)
-    }
-  }
-  const open = PRESETS.filter((p) => findChannel(session, p.needs) && !formulas.some((f) => f.name === p.name))
-  return (
-    <div className="panel">
-      <form className="formula" onSubmit={(e) => { e.preventDefault(); submit(draft) }}>
-        <label className="field"><span>Name</span><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
-        <label className="field narrow"><span>Einheit</span><input value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} /></label>
-        <label className="field wide"><span>Formel</span><input spellCheck={false} placeholder="diff([Suspension Position Front])" value={draft.expr} onChange={(e) => setDraft({ ...draft, expr: e.target.value })} /></label>
-        <button type="submit">Kanal berechnen</button>
-      </form>
-      {error && <p className="error" role="alert">{error}</p>}
-      <p className="hint">Kanäle stehen in eckigen Klammern. Winkel in Grad, Zeiten in Sekunden. Funktionen: {FUNCTION_NAMES.join(', ')}.</p>
-      {open.length > 0 && <div className="row">{open.map((p) => <button key={p.name} className="quiet" onClick={() => submit({ name: p.name, unit: p.unit, expr: p.expr })}>+ {p.name}</button>)}</div>}
-      {formulas.length > 0 && (
-        <div className="scroll"><table>
-          <thead><tr><th>Kanal</th><th>Formel</th><th /></tr></thead>
-          <tbody>{formulas.map((f) => (
-            <tr key={f.name}><td>{f.name} <span className="unit">{f.unit}</span></td><td><code>{f.expr}</code>{errors.has(f.name) && <span className="error"> {errors.get(f.name)}</span>}</td>
-              <td className="n"><button className="quiet" onClick={() => setDraft(f)}>Bearbeiten</button><button className="quiet" onClick={() => onChange(formulas.filter((x) => x !== f))}>Löschen</button></td></tr>
-          ))}</tbody>
-        </table></div>
-      )}
     </div>
   )
 }

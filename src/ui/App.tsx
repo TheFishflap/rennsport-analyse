@@ -21,9 +21,10 @@ import { RiderView } from './Rider.tsx'
 import { LastRun, SetupView } from './Setup.tsx'
 import { axisFor, cursor, MAX_PICKS, timesFor, type Pick, type XMode } from './model.ts'
 import { download, importFile, loadArchive, loadFormulas, loadLimits, loadOpen, loadReports, loadSession, loadSetups, loadShown, loadTables, loadTheme, removeSession, saveFormulas, saveLimits, saveOpen, saveReports, saveSession, saveSetups, saveShown, saveTables, saveTheme } from './storage.ts'
-import { FormulaView, HistogramView, LapsView, SimView, SpectrumView, StatsView, TraceView, XyView, type ViewProps } from './views.tsx'
+import { FormulaForm } from './Formula.tsx'
+import { HistogramView, LapsView, SimView, SpectrumView, StatsView, TraceView, XyView, type ViewProps } from './views.tsx'
 
-const TABS = ['Dashboard', 'Archiv', 'Setup', 'Geometrie', 'Fahrer', 'Verlauf', 'Runden', 'Kennwerte', 'XY', 'Histogramm', 'Spektrum', 'Lambda', 'Simulation', 'Formeln', 'Doku'] as const
+const TABS = ['Dashboard', 'Archiv', 'Setup', 'Geometrie', 'Fahrer', 'Verlauf', 'Runden', 'Kennwerte', 'XY', 'Histogramm', 'Spektrum', 'Lambda', 'Simulation', 'Doku'] as const
 const Docs = lazy(() => import('./Docs.tsx')) // erst laden, wenn jemand sie öffnet
 const wantsDocs = () => location.hash.startsWith('#doku')
 type Tab = (typeof TABS)[number]
@@ -49,6 +50,8 @@ export function App() {
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null)
   const [filter, setFilter] = useState('')
+  /** Offenes Formelfeld: Name des Kanals, leer für einen neuen. */
+  const [editing, setEditing] = useState<string | null>(null)
   const [menu, setMenu] = useState(false)
   const [limits, setLimitsState] = useState<Limits>(loadLimits)
   const [saved, setSaved] = useState<Report[]>([])
@@ -70,16 +73,22 @@ export function App() {
     return geometry ? [[s.id, geometryChannels(s, geometry, change)] as const] : []
   })), [raw, entries, setups])
 
-  // Formelkanäle an die Messungen hängen; was nicht berechenbar ist, wird in „Formeln“ gemeldet.
+  // Formelkanäle an die Messungen hängen; was nicht berechenbar ist, meldet die Kanalliste.
   const { sessions, errors } = useMemo(() => {
-    const errors = new Map<string, string>()
+    const errors = new Map<string, Map<string, string>>()
     const sessions = raw.map((s) => {
       const out: Session = { ...s, channels: [...s.channels] }
       const g = geometries.get(s.id)
       if (g) out.channels.push(...g)
-      for (const f of formulas) {
-        try { out.channels.push(evaluate(f, out)) } catch (e) { errors.set(f.name, (e as Error).message) }
+      // Formeln dürfen aufeinander aufbauen, egal in welcher Reihenfolge sie angelegt wurden.
+      let failed = new Map<string, string>()
+      for (let open = formulas; open.length;) {
+        failed = new Map()
+        const rest = open.filter((f) => { try { out.channels.push(evaluate(f, out)); return false } catch (e) { failed.set(f.name, (e as Error).message); return true } })
+        if (rest.length === open.length) break
+        open = rest
       }
+      errors.set(s.id, failed)
       return out
     })
     return { sessions, errors }
@@ -389,6 +398,17 @@ export function App() {
     ? ref.session.channels.filter((c) => c.name.toLowerCase().includes(filter.toLowerCase())).sort((a, b) => Number(!!b.derived) - Number(!!a.derived))
     : []
 
+  const broken = formulas.filter((f) => ref && errors.get(ref.session.id)?.has(f.name) && f.name.toLowerCase().includes(filter.toLowerCase()))
+  const setFormula = (was: string, f: Formula | null) => {
+    const next = was ? formulas.flatMap((x) => (x.name !== was ? [x] : f ? [f] : [])) : [...formulas, f!]
+    setFormulas(next)
+    saveFormulas(next)
+    const rest = visible.filter((n) => n !== was && n !== f?.name)
+    if (f && (!was || visible.includes(was))) setShown([...rest, f.name])
+    else if (visible.includes(was)) setShown(rest)
+    setEditing(null)
+  }
+
   return (
     <div className={drag ? 'app drop' : 'app'}
       onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
@@ -425,14 +445,19 @@ export function App() {
           <section className="channels">
             <h2>Kanäle <span>{visible.length} von {ref.session.channels.length}</span></h2>
             <input type="search" placeholder="Kanal suchen" aria-label="Kanal suchen" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            {editing === null ? <button onClick={() => setEditing('')}>Kanal berechnen</button>
+              : <FormulaForm key={editing} session={ref.session} formulas={formulas} was={formulas.find((f) => f.name === editing)} onSave={(f) => setFormula(editing, f)} onDelete={() => setFormula(editing, null)} onClose={() => setEditing(null)} />}
             <div className="list">
-              {matches.map((c) => (
-                <label key={c.name} title={`${c.freq} Hz`}>
+              {broken.map((f) => <div key={f.name} className="own"><p><span>{f.name}</span><span className="error">{errors.get(ref.session.id)!.get(f.name)}</span></p><button className="quiet" onClick={() => setEditing(f.name)} aria-label={`Formel von ${f.name} bearbeiten`} title="Formel bearbeiten">ƒ</button></div>)}
+              {matches.map((c) => {
+                const f = formulas.find((x) => x.name === c.name)
+                const row = <label key={c.name} title={f ? f.expr : `${c.freq} Hz`}>
                   <input type="checkbox" checked={visible.includes(c.name)} onChange={(e) => setShown(e.target.checked ? [...visible, c.name] : visible.filter((n) => n !== c.name))} />
                   <span>{c.name}</span><em>{c.unit}</em>
                 </label>
-              ))}
-              {matches.length === 0 && <p className="hint">Kein Kanal heißt so.</p>}
+                return f ? <div key={c.name} className="own">{row}<button className="quiet" onClick={() => setEditing(f.name)} aria-label={`Formel von ${f.name} bearbeiten`} title="Formel bearbeiten">ƒ</button></div> : row
+              })}
+              {matches.length + broken.length === 0 && <p className="hint">Kein Kanal heißt so.</p>}
             </div>
           </section>
         )}
@@ -482,8 +507,7 @@ export function App() {
           : tab === 'Histogramm' ? <HistogramView {...view} />
           : tab === 'Spektrum' ? <SpectrumView {...view} />
           : tab === 'Lambda' ? <FuelView picks={picks} sessions={sessions} tables={tables} onPick={(id) => { setStored(null); setChoice([{ lapId: id, slot: 0 }]) }} onOpen={() => fileInput.current!.click()} onRemove={(t) => setTables(tables.filter((o) => o !== t))} />
-          : tab === 'Simulation' ? <SimView key={ref.lap.id} {...view} />
-          : <FormulaView session={ref.session} formulas={formulas} errors={errors} onChange={(f) => { setFormulas(f); saveFormulas(f) }} />}
+          : <SimView key={ref.lap.id} {...view} />}
       </main>
     </div>
   )
