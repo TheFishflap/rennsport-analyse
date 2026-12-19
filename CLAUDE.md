@@ -12,7 +12,7 @@ Web-App zur Auswertung und Simulation von Motorsport-Messdaten. Oberfläche und 
   - `setup.ts` Archiveintrag, Werte aus dem Log, Ausfahrt (`runKey`), letzte Fahrt · `geometry.ts` Geometrie aus Grundmaßen und Federwegen, Schwerpunkt mit Fahrer
   - `stats.ts` Kennwerte, Histogramm, FFT · `formula.ts` Formelkanäle · `sim.ts` Rundenzeit-Simulation · `demo.ts` künstliche Messung
 - `src/ui/` React. `model.ts` hält Achse und gemeinsamen Cursor, `Dashboard.tsx` die Startansicht, `views.tsx` die übrigen Ansichten, `Strip.tsx` uPlot-Streifen, `Chassis.tsx` Seitenansicht mit Kraftlinien, `Play.tsx` Runde abspielen, `Sketch.tsx` Vermessungsskizze (Ersatzwerte aus `measured` nur zum Zeichnen).
-- `doku.ts` übersetzt README, Fahrplan, Forschungsstand und Firmware-Anleitung beim Bauen für den Reiter „Doku“ (`Docs.tsx`). Nur die `.md`-Dateien pflegen. Verweise relativ schreiben, kein rohes HTML.
+- `doku.ts` übersetzt README, Fahrplan, Forschungsstand, Reglement und Firmware-Anleitung beim Bauen für den Reiter „Doku“ (`Docs.tsx`). Nur die `.md`-Dateien pflegen. Verweise relativ schreiben, kein rohes HTML.
 - `firmware/` PlatformIO-Projekt für M5Stack Capsule v1.1. Blockformat in `main.cpp` und `rsk.ts` immer gemeinsam ändern.
 - `worker/index.ts` Cloudflare Worker, nur `/api/*`. Alles andere sind statische Dateien aus `dist/`.
 

@@ -4,7 +4,7 @@ import type { Plugin } from 'vite'
 
 const REPO = 'https://github.com/TheFishflap/rennsport-analyse/blob/main/'
 /** Seiten der Dokumentation auf der Website. Quelle sind dieselben Dateien wie auf GitHub. */
-export const PAGES: Record<string, string> = { 'README.md': 'projekt', 'docs/FAHRPLAN.md': 'fahrplan', 'docs/FORSCHUNG.md': 'forschung', 'firmware/README.md': 'sensoren' }
+export const PAGES: Record<string, string> = { 'README.md': 'projekt', 'docs/FAHRPLAN.md': 'fahrplan', 'docs/FORSCHUNG.md': 'forschung', 'firmware/README.md': 'sensoren', 'docs/REGLEMENT.md': 'reglement' }
 
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 /** Sprungmarken wie auf GitHub, damit Verweise an beiden Orten funktionieren. */

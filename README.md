@@ -4,6 +4,7 @@ Webanwendung zur Auswertung und Simulation von Messdaten aus dem Motorsport. Lä
 
 - [Fahrplan](docs/FAHRPLAN.md): was da ist und was als Nächstes kommt
 - [Forschungsstand](docs/FORSCHUNG.md): Studien, vorhandene Projekte und eigene Rechnungen zur Bewegung des Fahrers relativ zum Motorrad
+- [Reglement](docs/REGLEMENT.md): Grenzen für Messtechnik und Setup in der Superbike-Klasse
 - [Firmware der Bewegungssensoren](firmware/README.md)
 
 **Stand:** in Entwicklung. Die Sensoren am Fahrer sind noch nicht am Gerät erprobt.

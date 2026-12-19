@@ -145,7 +145,7 @@ Fertige Geräte als Alternative:
 | Preis | 199 £ ohne Steuer | auf Anfrage | 249 € ohne Steuer |
 
 - **AX6:** startet ohne Funk und Telefon, Speicher für ein ganzes Wochenende, offenes Dateiformat, das die App direkt lesen könnte. Einschränkung: Das Einstellprogramm läuft nur unter Windows, das Web-Werkzeug gilt als Versuch. Ohne Magnetfeldsensor driftet die Richtung um die Hochachse; für Vorbeugen und Neigen ist sie nicht nötig.
-- **Anbringung:** Nicht auf der Wirbelsäule, sondern daneben (Sturz). Vor einem Rennen Reglement und Technische Abnahme klären.
+- **Anbringung:** Nicht auf der Wirbelsäule, sondern daneben (Sturz). Vor einem Rennen [Reglement](REGLEMENT.md) und Technische Abnahme klären.
 - **Abgleich mit dem Log:** Rollrate des Motorradsensors gegen die des Logs verschieben. Die Uhren der drei Geräte gleichen sich per Funk vor und nach der Fahrt ab.
 - **Grenze:** Bewegungssensoren liefern Winkel, keinen Versatz in Millimetern. Hang-off braucht zusätzlich Video oder Funkabstandsmessung (UWB).
 - **Offen:** Genauigkeit am Rennmotorrad, siehe [FORSCHUNG.md](FORSCHUNG.md).

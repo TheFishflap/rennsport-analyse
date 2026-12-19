@@ -84,7 +84,7 @@ Der Motorradsensor wird über die Rollrate dem Log zugeordnet. Mit echten Drehra
 
 ## Live-Übertragung
 
-**In mehreren Rennserien verboten.** Im Reglement der [FIM-Superbike-WM 2025](https://www.fim-moto.com/fileadmin/user_upload/Documents/2025/2025_WorldSBK_WorldSSP_WorldSSP300_WorldWCR_World_Championship_Regulations_update_01_07.pdf) und der [Britischen Superbike-Meisterschaft 2024](https://msvstatic.blob.core.windows.net/documents/E1.5%20%20BSB%20Superbike%20v5%20cover.pdf) ist Telemetrie untersagt, ausgenommen vorgeschriebene Geräte der Serie. Beide verbieten außerdem jede Funkverbindung zum Motorrad zum Datenaustausch, solange der Motor läuft oder es rollt. Das trifft auch den Funkabgleich unserer Uhren. Maßgeblich ist immer das aktuelle Reglement der eigenen Serie; die Ausgaben für 2026 haben wir nicht gelesen.
+**In mehreren Rennserien verboten.** Die Superbike-WM (Reglement 2026) und die Britische Superbike-Meisterschaft (Reglement 2024) untersagen Telemetrie, ausgenommen vorgeschriebene Geräte der Serie. Beide verbieten außerdem jede Funkverbindung zum Motorrad zum Datenaustausch, solange der Motor läuft oder es rollt. Das trifft auch den Funkabgleich unserer Uhren. Fundstellen und weitere Grenzen: [Reglement](REGLEMENT.md).
 
 Für private Tests kommt infrage:
 

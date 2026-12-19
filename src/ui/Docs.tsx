@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import fahrplan from '../../docs/FAHRPLAN.md'
 import forschung from '../../docs/FORSCHUNG.md'
+import reglement from '../../docs/REGLEMENT.md'
 import sensoren from '../../firmware/README.md'
 import projekt from '../../README.md'
 
-const PAGES = [{ key: 'projekt', title: 'Projekt', ...projekt }, { key: 'fahrplan', title: 'Fahrplan', ...fahrplan }, { key: 'forschung', title: 'Forschungsstand', ...forschung }, { key: 'sensoren', title: 'Sensoren', ...sensoren }]
+const PAGES = [{ key: 'projekt', title: 'Projekt', ...projekt }, { key: 'fahrplan', title: 'Fahrplan', ...fahrplan }, { key: 'forschung', title: 'Forschungsstand', ...forschung }, { key: 'sensoren', title: 'Sensoren', ...sensoren }, { key: 'reglement', title: 'Reglement', ...reglement }]
 
 /** `#doku/<Seite>/<Sprungmarke>` */
 function read() {
