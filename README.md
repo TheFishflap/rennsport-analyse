@@ -8,6 +8,8 @@ Webanwendung zur Auswertung und Simulation von Messdaten aus dem Motorsport. Lä
 
 **Stand:** in Entwicklung. Die Sensoren am Fahrer sind noch nicht am Gerät erprobt.
 
+Dieselben Seiten stehen auf der Website im Reiter „Doku“.
+
 ## Loslegen
 
 ```bash

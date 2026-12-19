@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Session } from '../core/types.ts'
 import { demoSession } from '../core/demo.ts'
 import { toCsv } from '../core/export.ts'
@@ -23,7 +23,9 @@ import { axisFor, cursor, MAX_PICKS, timesFor, type Pick, type XMode } from './m
 import { download, importFile, loadArchive, loadFormulas, loadLimits, loadOpen, loadReports, loadSession, loadSetups, loadShown, loadTables, loadTheme, removeSession, saveFormulas, saveLimits, saveOpen, saveReports, saveSession, saveSetups, saveShown, saveTables, saveTheme } from './storage.ts'
 import { FormulaView, HistogramView, LapsView, SimView, SpectrumView, StatsView, TraceView, XyView, type ViewProps } from './views.tsx'
 
-const TABS = ['Dashboard', 'Archiv', 'Setup', 'Geometrie', 'Fahrer', 'Verlauf', 'Runden', 'Kennwerte', 'XY', 'Histogramm', 'Spektrum', 'Lambda', 'Simulation', 'Formeln'] as const
+const TABS = ['Dashboard', 'Archiv', 'Setup', 'Geometrie', 'Fahrer', 'Verlauf', 'Runden', 'Kennwerte', 'XY', 'Histogramm', 'Spektrum', 'Lambda', 'Simulation', 'Formeln', 'Doku'] as const
+const Docs = lazy(() => import('./Docs.tsx')) // erst laden, wenn jemand sie öffnet
+const wantsDocs = () => location.hash.startsWith('#doku')
 type Tab = (typeof TABS)[number]
 interface Choice { lapId: string; slot: number }
 
@@ -43,7 +45,7 @@ export function App() {
   const [shown, setShownState] = useState<string[] | null>(loadShown)
   const [want, setWant] = useState<XMode>('dist')
   const [zoom, setZoom] = useState<[number, number] | null>(null)
-  const [tab, setTab] = useState<Tab>('Dashboard')
+  const [tab, setTab] = useState<Tab>(() => (wantsDocs() ? 'Doku' : 'Dashboard'))
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null)
   const [filter, setFilter] = useState('')
@@ -129,6 +131,8 @@ export function App() {
   }, [add])
   useEffect(() => { if (ready) saveOpen(raw.filter((s) => s.source !== 'demo').map((s) => s.id)) }, [raw, ready])
 
+  useEffect(() => { document.querySelector('.tabs [aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [tab])
+  useEffect(() => { if (tab !== 'Doku' && wantsDocs()) history.replaceState(null, '', location.pathname) }, [tab])
   const setTables = (t: TrimTable[]) => { setTablesState(t); saveTables(t) }
   // Auswertung aus einem Link übernehmen und die Adresse danach leeren.
   const receive = useCallback(async () => {
@@ -150,7 +154,7 @@ export function App() {
   }, [])
   useEffect(() => {
     void receive()
-    const on = () => { if (location.hash.startsWith(LINK_KEY)) void receive() }
+    const on = () => { if (location.hash.startsWith(LINK_KEY)) void receive(); else if (wantsDocs()) setTab('Doku') }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   }, [receive])
@@ -437,7 +441,7 @@ export function App() {
       <main tabIndex={-1} onKeyDown={keys}>
         <div className="bar">
           <div role="tablist" className="tabs">
-            {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === 'Dashboard') setVisit(null) }} disabled={t === 'Dashboard' ? !ref && !report : t !== 'Archiv' && !ref}>{t}{t === 'Fahrer' && <sup>Beta</sup>}</button>)}
+            {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === 'Dashboard') setVisit(null) }} disabled={t === 'Dashboard' ? !ref && !report : t !== 'Archiv' && t !== 'Doku' && !ref}>{t}{t === 'Fahrer' && <sup>Beta</sup>}</button>)}
           </div>
           <button className="quiet" onClick={() => { const t = theme === 'dark' ? 'light' : 'dark'; setTheme(t); saveTheme(t) }}>{theme === 'dark' ? 'Hell' : 'Dunkel'}</button>
         </div>
@@ -455,7 +459,7 @@ export function App() {
             <span className="hint">{visit ? `Quelle zu „${visit.title}“. ` : ''}{want === 'dist' && axis.mode === 'time' ? 'Ohne Fahrspur nur über Zeit darstellbar.' : 'Bereich aufziehen zum Vergrößern, Doppelklick für alles.'}</span>
           </div>
         )}
-        {tab === 'Archiv' ? (
+        {tab === 'Doku' ? <Suspense fallback={<p className="status">Dokumentation wird geladen</p>}><Docs /></Suspense> : tab === 'Archiv' ? (
           <ArchiveView archive={archive} open={new Set(raw.map((s) => s.id))} setups={setups} onOpen={(e) => void openStored(e, 'Dashboard')} onSetup={(e) => void openStored(e, 'Setup')} onDelete={(e) => void erase(e)} />
         ) : tab === 'Dashboard' && report ? (
           <Dashboard last={report === live && entry && entry.source !== 'demo' ? <LastRun now={entry} then={previous} setups={setups} onSetup={() => setTab('Setup')} onOpen={(e) => void openStored(e, 'Dashboard')} onTake={() => take(before)} /> : null}
@@ -466,6 +470,7 @@ export function App() {
           <div className="start">
             <h2>{raw.length ? 'Wähle links eine Runde aus.' : 'Öffne eine Messung, um loszulegen.'}</h2>
             <p>MoTeC-Logdateien (.ld) und CSV-Exporte lassen sich auch hierher ziehen. Die Daten bleiben in diesem Browser und werden nirgendwohin übertragen.</p>
+            <p><a href="#doku/projekt">Zur Dokumentation</a></p>
           </div>
         ) : tab === 'Setup' ? <SetupView key={runKey(entry!) + taken} now={entry!} then={previous} setups={setups} onChange={setValues} onTake={() => take(before)} />
           : tab === 'Geometrie' ? <GeometryView key={runKey(entry!) + taken} pick={ref} entry={entry!} values={values} canTake={canTakeGeometry} onTake={() => take({ ...values, ...Object.fromEntries(Object.entries(before).filter(([k]) => isGeometry(k))) })} onChange={setValues} onShow={showMoment} />

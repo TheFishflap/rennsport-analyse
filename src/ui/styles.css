@@ -303,3 +303,18 @@ code, .formula .wide input { font-family: ui-monospace, 'SF Mono', Consolas, mon
 .grid26 .limited { text-decoration: underline; }
 .grid26 td:hover { outline: 2px solid var(--ink); outline-offset: -2px; opacity: 1; }
 @media (max-width: 760px) { .chassis text { font-size: 76px; } .behind text { font-size: 90px; } .stage { grid-template-columns: minmax(0, 1fr); } .stage .bike { max-height: 34vh; } }
+
+.docs { max-width: 780px; margin: 0 auto; padding: 16px 0 40px; font-size: 15px; line-height: 1.6; scroll-margin-top: 60px; }
+.docs a { color: var(--ramp-4); } .docs a:hover { text-decoration-thickness: 2px; }
+.docs nav { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.docs nav a { padding: 8px 0; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; } .docs nav a:hover { color: var(--ink); }
+.docs nav a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
+.docs .toc summary { cursor: pointer; color: var(--ink-2); } .docs .toc ul { padding: 6px 0 0 16px; }
+.docs article > * { margin: 0 0 14px; }
+.docs h1, .docs h2, .docs h3 { line-height: 1.25; scroll-margin-top: 64px; outline: none; text-wrap: balance; }
+.docs h1 { font-size: 28px; margin: 18px 0 12px; } .docs h2 { font-size: 20px; margin: 34px 0 10px; } .docs h3 { font-size: 16px; margin: 24px 0 8px; }
+.docs article ul, .docs article ol { padding-left: 22px; } .docs article ul { list-style: disc; } .docs article li { margin: 4px 0; } .docs article li > p { margin: 0; }
+.docs code { font: 13px/1.5 ui-monospace, Menlo, monospace; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+.docs pre { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; } .docs pre code { border: 0; padding: 0; background: none; }
+.docs .wide { overflow-x: auto; } .docs table { border-collapse: collapse; font-size: 14px; line-height: 1.45; min-width: min(100%, 560px); }
+.docs th, .docs td { white-space: normal; text-align: left; vertical-align: top; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); } .docs th { color: var(--ink-2); font-weight: 600; }
