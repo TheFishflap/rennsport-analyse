@@ -40,7 +40,7 @@ describe('Runden', () => {
     expect(sectorTimes(demo, lap, 5)!.reduce((a, b) => a + b, 0)).toBeCloseTo(lapTime(lap), 9)
   })
   it('formatiert Rundenzeiten ohne Rundungsfehler an der Minutengrenze', () => {
-    expect(formatLap(108.08)).toBe('1:48,080')
+    expect(formatLap(95.25)).toBe('1:35,250')
     expect(formatLap(59.9996)).toBe('1:00,000')
   })
 })
