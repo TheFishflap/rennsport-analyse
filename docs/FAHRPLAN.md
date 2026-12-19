@@ -83,8 +83,8 @@ Quellen: [Software Overview](https://2d-datarecording.com/software-overview/) (n
 2. **Runde abspielen (da):** Motorrad und Fahrer als bewegte Figur von der Seite und von hinten, gekoppelt an die Streckenkarte. Ohne Sensoren mit angenommener Haltung aus Schräglage, Gas und Bremse.
 3. **Haltung messen (Software da, nicht am Gerät erprobt):** Winkel von Rücken und Becken relativ zum Motorrad. Firmware in `firmware/`, Rechnung in `src/core/formats/rsk.ts` und `src/core/body.ts`.
 4. **Tischversuch:** ein Gerät, bekannte Winkel, danach zwei Geräte gegeneinander. Erst dann am stehenden Motorrad.
-5. **Arme dazunehmen:** neue Rollen in Firmware und Dateiformat, Armwinkel rechnen. Heute kennt die App nur Motorrad, Rücken und Becken.
-6. **Lage in x, y, z:** Schulter und Höcker aus der Kette Lenkergriff–Unterarm–Oberarm–Schulter, siehe unten.
+5. **Arme und Beine dazunehmen:** neue Rollen in Firmware und Dateiformat, Winkel je Glied rechnen. Heute kennt die App nur Motorrad, Rücken und Becken.
+6. **Lage in x, y, z:** Schulter aus der Kette ab Lenkergriff, Hüfte aus der Kette ab Fußraste, siehe unten.
 7. **Prüfung gegen Video** am stehenden, geneigten Motorrad.
 8. **Zwei Runden vergleichen**, danach gemeinsamer Schwerpunkt in der Rundenzeit-Simulation.
 
@@ -97,11 +97,20 @@ Achsen fest am Motorrad: **x** längs (nach vorn, Beschleunigen und Bremsen), **
 | Unter der Sitzbank, fest am Heckrahmen | Bezugssystem, gegen das alles andere gerechnet wird | Rolle `motorrad` vorhanden |
 | Höcker der Kombi (Trinkbeutel) | Neigung und Drehung des Oberkörpers | Rolle `ruecken` nutzbar |
 | Linker und rechter Arm, knapp **unterhalb** des Ellbogens | führt vom Lenkergriff zur Schulter | offen |
-| Linker und rechter Oberarm | halbiert den Fehler in y | offen, empfohlen |
+| Linker und rechter Unterschenkel | führt von der Fußraste zur Hüfte: wie weit der Fahrer zur Seite rutscht | offen |
+| Beide Oberschenkel, beide Oberarme | genauer in y, zweite Ausbaustufe | offen |
+
+**Erste Ausbaustufe: sechs Geräte** (Sitzbank, Höcker, zwei Unterarme, zwei Unterschenkel) plus Reserve. Oberschenkel allein wären für y etwa halb so genau wie Unterschenkel.
 
 Der Höcker kann gegenüber dem Rücken wackeln, der volle Trinkbeutel verstärkt das. Im Tischversuch mit einem zweiten Sensor direkt am Rücken vergleichen.
 
-Ein Bewegungssensor misst keine Position. Reines Integrieren liegt schon nach wenigen Sekunden im Meterbereich daneben. x, y und z entstehen erst dadurch, dass beide Hände am Lenker liegen und die Lage der Griffe bekannt ist. Nimmt der Fahrer eine Hand weg, fehlt die Aussage. Genauigkeit und Vergleich der Anordnungen: [FORSCHUNG.md](FORSCHUNG.md). Reicht das nicht, kommen Funkabstände (UWB) dazu.
+Ein Bewegungssensor misst keine Position. Reines Integrieren liegt schon nach wenigen Sekunden im Meterbereich daneben. x, y und z entstehen erst dadurch, dass beide Hände am Lenker liegen und die Lage der Griffe bekannt ist. Für die Hüfte gilt dasselbe mit Füßen und Rasten. Nimmt der Fahrer eine Hand oder einen Fuß weg, fehlt diese Seite. Genauigkeit und Vergleich der Anordnungen: [FORSCHUNG.md](FORSCHUNG.md). Reicht das nicht, kommen Funkabstände (UWB) dazu.
+
+### Auslesen und Live-Daten
+
+1. **Karte auslesen (da).**
+2. **Abruf in der Box:** Geräte laden ihre Aufnahme per WLAN, sobald der Motor steht. Im Rennen der schnellste Weg, der während der Fahrt ohne Funk auskommt.
+3. **Live-Ansicht für private Tests:** Sammler am Motorrad, Mobilfunk, Anzeige für das Team. Braucht vorher die Anmeldung („Team-Zugang“). Im Rennen in mehreren Serien verboten, Einzelheiten in [FORSCHUNG.md](FORSCHUNG.md#live-übertragung).
 
 ### Sensoren am Fahrer (Stand 19.12.2026)
 

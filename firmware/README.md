@@ -17,6 +17,8 @@ Firmware für drei **M5Stack Capsule v1.1**. Sie zeichnet 200-mal je Sekunde Bes
    - `becken`: auf Höhe des Kreuzbeins, mit derselben Vorsicht
 
 ## Ablauf am Renntag
+**Nur bei stehendem Motor ein- und ausschalten und abgleichen.** Manche Reglements verbieten jede Funkverbindung zum Motorrad, solange der Motor läuft oder es rollt. Das aktuelle Reglement vorher prüfen.
+
 1. Alle drei einschalten. Ein Ton heißt Motorrad, zwei heißen Rücken, drei heißen Becken. Danach melden Rücken und Becken mit zwei hohen Tönen, dass ihre Uhr abgeglichen ist.
 2. Am **Motorradsensor** kurz drücken. Alle drei geben einen langen hohen Ton und zeichnen auf. Ab jetzt ist der Funk aus.
 3. **Nullstellung:** Der Fahrer sitzt auf dem stehenden Motorrad 5 s aufrecht und still, verbeugt sich einmal tief nach vorn und richtet sich wieder auf. Das Motorrad darf sich dabei nicht bewegen. Ohne diesen Schritt ist die Aufnahme nicht auswertbar.

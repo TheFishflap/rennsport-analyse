@@ -6,17 +6,17 @@
  * Gesucht: Mitte zwischen den Schultern. Beide Hände liegen am Lenker, das schließt die Kette Griff–Ellbogen–Schulter.
  * x nach vorn, y nach links, z nach oben, Meter.
  */
-type V = [number, number, number]
-const add = (a: V, b: V, k = 1): V => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]]
-const len = (a: V) => Math.hypot(...a)
+export type V = [number, number, number]
+export const add = (a: V, b: V, k = 1): V => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]]
+export const len = (a: V) => Math.hypot(...a)
 let seed = 7
 const uniform = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-const gauss = () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform())
+export const gauss = () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform())
 
 const UPPER = 0.3, LOWER = 0.29, HALF = 0.19 // Oberarm, Unterarm bis Griff, halbe Schulterbreite
 const GRIPS: [V, V] = [[1.21, -0.33, 0.86], [1.21, 0.33, 0.86]]
 /** Richtung um einen zufälligen Winkel (rms je Achse, Grad) verdrehen. */
-function wobble(d: V, deg: number): V {
+export function wobble(d: V, deg: number): V {
   const s = (deg * Math.PI) / 180
   const r: V = add(d, [gauss() * s, gauss() * s, gauss() * s])
   const k = len(d) / len(r)
@@ -36,7 +36,7 @@ function elbow(shoulder: V, grip: V, side: number): V {
   return add(add(shoulder, u, k), [o[0] / q, o[1] / q, o[2] / q], h)
 }
 /** Kleinste Quadrate in drei Unbekannten mit numerischer Ableitung. */
-function solve(start: V, residual: (p: V) => number[]): V {
+export function solve(start: V, residual: (p: V) => number[]): V {
   let p = start
   for (let it = 0; it < 25; it++) {
     const r = residual(p)
