@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.wrangler/
+*.tsbuildinfo
+.dev.vars
+.env
+.DS_Store
+
+# Messdaten gehören dem Team und kommen nie ins Repo
+beispieldaten/
+*.ld
+*.ldx
+*.rsk
+ergebnisse/
+
+# Firmware-Build
+.pio/
+
+# Nur lokal: Vorgaben, Teamwerte und Tests gegen echte Messungen
+CLAUDE.local.md
+tests/messdaten.test.ts
