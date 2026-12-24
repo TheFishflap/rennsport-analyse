@@ -7,7 +7,7 @@ import { number, signed } from './model.ts'
 
 const LEVEL: Record<Level, string> = { bad: 'Kritisch', warn: 'Warnung', info: 'Hinweis' }
 /** Adresse für den Link; von der lokalen Entwicklung aus erreicht das Handy nur die veröffentlichte App. */
-const APP_URL = /^(localhost|127\.)/.test(location.hostname) ? 'https://rennsport-analyse.rennsport-analyse.workers.dev/' : `${location.origin}/`
+export const APP_URL = /^(localhost|127\.)/.test(location.hostname) ? 'https://rennsport-analyse.rennsport-analyse.workers.dev/' : `${location.origin}/`
 export const LINK_KEY = '#bericht='
 
 /** Stelle in der Messung, auf die ein Eintrag verweist. */
@@ -263,8 +263,8 @@ function NumberField({ label, unit, step, value, onChange }: { label: string; un
   )
 }
 
-function QrCode({ text }: { text: string }) {
+export function QrCode({ text, label = 'QR-Code mit der Auswertung' }: { text: string; label?: string }) {
   const { size, data } = useMemo(() => encode(text, { ecc: 'L', border: 4 }), [text])
   const path = data.map((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : '')).join('')).join('')
-  return <svg className="qr" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" role="img" aria-label="QR-Code mit der Auswertung"><rect width={size} height={size} fill="#fff" /><path d={path} fill="#000" /></svg>
+  return <svg className="qr" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" role="img" aria-label={label}><rect width={size} height={size} fill="#fff" /><path d={path} fill="#000" /></svg>
 }

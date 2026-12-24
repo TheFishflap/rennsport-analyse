@@ -5,6 +5,7 @@ import { defaultLimits, type Limits, type Report } from '../core/findings.ts'
 import { decodeReport, encodeReport } from '../core/report.ts'
 import { entryOf, type Entry, type SetupValues } from '../core/setup.ts'
 import type { Rider } from '../core/geometry.ts'
+import type { Stamped } from '../core/vault.ts'
 import { parseTrimTable, type TrimTable } from '../core/formats/trim.ts'
 
 export function importFile(file: File): Promise<Session> {
@@ -23,7 +24,7 @@ export function importFile(file: File): Promise<Session> {
   })
 }
 
-// Messungen bleiben in der IndexedDB dieses Browsers; es gibt keinen Upload. `sessions` hält die Messwerte,
+// Messungen liegen in der IndexedDB dieses Browsers, der Abgleich mit dem Online-Archiv steht in cloud.ts. `sessions` hält die Messwerte,
 // `index` nur das Verzeichnis, damit ein großes Archiv beim Start nicht in den Arbeitsspeicher muss.
 function db(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -58,10 +59,22 @@ async function run<T>(mode: IDBTransactionMode, f: (t: IDBTransaction) => IDBReq
 }
 
 export const loadArchive = () => run<Entry[]>('readonly', (t) => t.objectStore('index').getAll())
-export const loadSession = (id: string) => run<Session | undefined>('readonly', (t) => t.objectStore('sessions').get(id))
-export const removeSession = (id: string) => run('readwrite', (t) => { t.objectStore('index').delete(id); return t.objectStore('sessions').delete(id) })
+export const loadLocal = (id: string) => run<Session | undefined>('readonly', (t) => t.objectStore('sessions').get(id))
+export const dropLocal = (id: string) => run('readwrite', (t) => { t.objectStore('index').delete(id); return t.objectStore('sessions').delete(id) })
+/** Löscht die Messung hier und beim nächsten Abgleich überall. */
+export async function removeSession(id: string) {
+  await dropLocal(id)
+  syncState.set(id, { ...syncState.get(id), gone: true })
+  changed()
+}
 /** Speichert Messung und Verzeichniseintrag zusammen und bittet den Browser, nichts von selbst zu löschen. */
 export async function saveSession(x: Session): Promise<Entry> {
+  const e = await putLocal(x)
+  syncState.set(x.id, { ...syncState.get(x.id), dirty: Date.now() })
+  changed()
+  return e
+}
+export async function putLocal(x: Session): Promise<Entry> {
   void navigator.storage?.persist?.().catch(() => false)
   const entry = entryOf(x)
   await run('readwrite', (t) => { t.objectStore('index').put(entry); return t.objectStore('sessions').put({ ...x, channels: x.channels.filter((c) => !c.derived) }) })
@@ -79,7 +92,53 @@ const read = <T,>(key: string, fallback: T): T => {
     return fallback
   }
 }
-const write = (key: string, v: unknown) => localStorage.setItem(key, JSON.stringify(v))
+const write = (key: string, v: unknown) => {
+  if (SHARED.includes(key)) stamp(key, v)
+  localStorage.setItem(key, JSON.stringify(v))
+}
+
+// ------------------------------------------------------------------- Für den Abgleich
+export const CHANGED = 'archiv-geaendert'
+const changed = () => dispatchEvent(new Event(CHANGED))
+/** Je Messung: zuletzt abgeglichener Stand, noch nicht hochgeladene Änderung, gelöscht. */
+interface SyncMark { rev?: number; dirty?: number; gone?: boolean }
+export const syncState = {
+  get: (id: string): SyncMark | undefined => read<Record<string, SyncMark>>('abgleich', {})[id],
+  set: (id: string, m: SyncMark | null) => {
+    const { [id]: _, ...rest } = read<Record<string, SyncMark>>('abgleich', {})
+    write('abgleich', m ? { ...rest, [id]: m } : rest)
+  },
+  clear: () => localStorage.removeItem('abgleich'),
+}
+/** Diese Einstellungen gelten auf allen Geräten; Setups einzeln je Ausfahrt. */
+const SHARED = ['setups', 'formeln', 'grenzwerte', 'trimtabellen', 'auswertungen', 'fahrer']
+const SETUP = 'setups/'
+const flat = (key: string, v: unknown): [string, unknown][] => (key === 'setups' ? Object.entries(v as object).map(([k, x]) => [SETUP + k, x]) : [[key, v]])
+function stamp(key: string, v: unknown) {
+  const old = new Map(flat(key, read<unknown>(key, key === 'setups' ? {} : null)))
+  const times = read<Record<string, number>>('stand', {})
+  let any = false
+  for (const [k, x] of flat(key, v)) if (JSON.stringify(old.get(k)) !== JSON.stringify(x)) { times[k] = Date.now(); any = true }
+  if (!any) return
+  localStorage.setItem('stand', JSON.stringify(times))
+  setTimeout(changed) // erst nach dem Speichern
+}
+export function readSettings(): Stamped {
+  const times = read<Record<string, number>>('stand', {})
+  return Object.fromEntries(SHARED.flatMap((key) => {
+    const v = read<unknown>(key, null)
+    return v === null ? [] : flat(key, v).map(([k, x]) => [k, { v: x, t: times[k] ?? 0 }] as const)
+  }))
+}
+export function writeSettings(all: Stamped) {
+  const setups: Record<string, unknown> = {}
+  for (const [k, { v }] of Object.entries(all)) {
+    if (k.startsWith(SETUP)) setups[k.slice(SETUP.length)] = v
+    else if (SHARED.includes(k)) localStorage.setItem(k, JSON.stringify(v))
+  }
+  localStorage.setItem('setups', JSON.stringify(setups))
+  localStorage.setItem('stand', JSON.stringify(Object.fromEntries(Object.entries(all).map(([k, { t }]) => [k, t]))))
+}
 
 export function download(name: string, ...parts: string[]) {
   const a = document.createElement('a')

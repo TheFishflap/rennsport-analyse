@@ -9,5 +9,9 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  // Verschlüsselte Messungen. Öffentlich ist nur der Prüfwert des Zugangs, der Link selbst steht in ARCHIV-LINK.txt (nicht im Repo).
+  "durable_objects": { "bindings": [{ "name": "ARCHIVE", "class_name": "Archive" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Archive"] }],
+  "vars": { "ARCHIVE_HASH": "e10c94ad7aa0fbfde1f3f41afc504557cda3494cd71351ea491db6c4d3816003" },
   "observability": { "enabled": true }
 }

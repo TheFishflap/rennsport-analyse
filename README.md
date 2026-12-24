@@ -1,6 +1,6 @@
 # Rennsport-Analyse
 
-Webanwendung zur Auswertung und Simulation von Messdaten aus dem Motorsport. Läuft vollständig im Browser, ausgeliefert über Cloudflare Workers.
+Webanwendung zur Auswertung und Simulation von Messdaten aus dem Motorsport. Rechnet vollständig im Browser, ausgeliefert über Cloudflare Workers.
 
 - [Fahrplan](docs/FAHRPLAN.md): was da ist und was als Nächstes kommt
 - [Forschungsstand](docs/FORSCHUNG.md): Studien, vorhandene Projekte und eigene Rechnungen zur Bewegung des Fahrers relativ zum Motorrad
@@ -60,4 +60,18 @@ Der Reiter „Fahrer“ (Beta) spielt die Runde mit Motorrad und Fahrer ab. Ohne
 
 `beispieldaten/`, `ergebnisse/`, `.ld`- und `.rsk`-Dateien sind von Git ausgeschlossen. Das Repo enthält keine echten Messungen, alle Tests laufen mit künstlichen Daten.
 
-Jede geöffnete Messung bleibt im Archiv (IndexedDB des Browsers), bis sie dort gelöscht wird. „×“ in der Seitenleiste schließt sie nur. Setups und Geometriemaße liegen im localStorage desselben Browsers. Löscht jemand die Websitedaten, ist beides weg: Originaldateien aufbewahren. Es gibt keinen Upload. Der Link aufs Handy trägt die Auswertung hinter dem `#`; diesen Teil überträgt der Browser nicht an den Server. Wer den Link hat, kann die Auswertung lesen.
+Jede geöffnete Messung bleibt im Archiv (IndexedDB des Browsers), bis sie dort gelöscht wird. „×“ in der Seitenleiste schließt sie nur. Setups und Geometriemaße liegen im localStorage desselben Browsers. Ohne Online-Archiv verlässt nichts dieses Gerät. Originaldateien immer aufbewahren.
+
+### Online-Archiv
+
+Mit dem Archiv-Link sind Messungen, Setups, Formeln und gesicherte Auswertungen auf jedem Gerät zu sehen. Eine Anmeldung gibt es nicht: Den Link einmal je Gerät öffnen, im Reiter „Archiv“ zeigt „Weiteres Gerät verbinden“ ihn als QR-Code.
+
+- **Der Link ist der Schlüssel.** Wer ihn hat, kann alles sehen, ändern und löschen. Geht er verloren, lassen sich die Daten online nicht mehr lesen.
+- Der Browser packt und verschlüsselt alles vor dem Hochladen (AES-256-GCM). Das Geheimnis steht hinter dem `#` und wird nicht übertragen. Der Server sieht Zufallskennung, Größe und Zeitpunkt, nicht den Inhalt.
+- Neue Geräte laden erst das Verzeichnis, eine Messung erst beim Öffnen. Ohne Netz wird mit der eigenen Kopie weitergearbeitet und später abgeglichen.
+- Haben zwei Geräte dasselbe geändert, gilt bei Setups je Ausfahrt die jüngere Änderung. Löschen gilt auf allen Geräten.
+- Platz: höchstens 4,5 GB, eine Datei wird meist auf wenige MB gepackt.
+
+Link erzeugen oder austauschen: `node scripts/archiv-link.ts` (mit `--neu` wird der alte ungültig), danach `npm run deploy`. Der Link steht dann in `ARCHIV-LINK.txt`, die nicht ins Repo gehört.
+
+Der Link aufs Handy trägt die Auswertung hinter dem `#`; diesen Teil überträgt der Browser nicht an den Server. Wer den Link hat, kann die Auswertung lesen.

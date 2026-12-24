@@ -5,5 +5,5 @@
     "noUnusedLocals": true, "noUnusedParameters": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true,
     "skipLibCheck": true, "noEmit": true, "tsBuildInfoFile": "node_modules/.tmp/app.tsbuildinfo"
   },
-  "include": ["src", "tests", "vite.config.ts", "doku.ts"]
+  "include": ["src", "tests", "vite.config.ts", "doku.ts", "scripts"]
 }

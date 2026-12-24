@@ -113,7 +113,7 @@ function pick<T>(from: T[], i: unknown): T {
   return v
 }
 
-async function pipe(bytes: Uint8Array<ArrayBuffer>, through: CompressionStream | DecompressionStream, max: number): Promise<Uint8Array<ArrayBuffer>> {
+export async function pipe(bytes: Uint8Array<ArrayBuffer>, through: CompressionStream | DecompressionStream, max: number): Promise<Uint8Array<ArrayBuffer>> {
   const reader = new Blob([bytes]).stream().pipeThrough(through).getReader()
   const parts: Uint8Array[] = []
   let size = 0
