@@ -19,7 +19,7 @@ import { ArchiveView } from './Archive.tsx'
 import { GeometryView } from './Geometry.tsx'
 import { RiderView } from './Rider.tsx'
 import { LastRun, SetupView } from './Setup.tsx'
-import { ARCHIVE_KEY, fetchSession, join, leave, secret, sync } from './cloud.ts'
+import { fetchSession, isGone, isOn, sync, turn } from './cloud.ts'
 import { axisFor, cursor, MAX_PICKS, timesFor, type Pick, type XMode } from './model.ts'
 import { CHANGED, download, importFile, loadArchive, loadFormulas, loadLimits, loadOpen, loadReports, loadSetups, loadShown, loadTables, loadTheme, removeSession, saveFormulas, saveLimits, saveOpen, saveReports, saveSession, saveSetups, saveShown, saveTables, saveTheme } from './storage.ts'
 import { FormulaForm } from './Formula.tsx'
@@ -42,7 +42,7 @@ export function App() {
   const [archive, setArchive] = useState<Entry[]>([])
   /** Messungen, die es nur online gibt. */
   const [remote, setRemote] = useState<Set<string>>(new Set())
-  const [cloud, setCloud] = useState<{ on: boolean; busy: string; error: string; at: number | null }>({ on: !!secret(), busy: '', error: '', at: null })
+  const [cloud, setCloud] = useState<{ on: boolean; busy: string; error: string; at: number | null }>({ on: isOn(), busy: '', error: '', at: null })
   const [setups, setSetupsState] = useState(loadSetups)
   const [formulas, setFormulas] = useState<Formula[]>(loadFormulas)
   const [tables, setTablesState] = useState<TrimTable[]>(loadTables)
@@ -150,7 +150,7 @@ export function App() {
   useEffect(() => { if (tab !== 'Doku' && wantsDocs()) history.replaceState(null, '', location.pathname) }, [tab])
   // Online-Archiv: beim Start, nach Änderungen, beim Zurückkehren und einmal je Minute abgleichen.
   const syncNow = useCallback(async () => {
-    if (!secret()) return
+    if (!isOn()) return
     setCloud((c) => ({ ...c, on: true, busy: 'wird abgeglichen' }))
     try {
       await sync((s) => {
@@ -179,20 +179,10 @@ export function App() {
     document.addEventListener('visibilitychange', back)
     return () => { clearTimeout(wait); clearInterval(often); removeEventListener(CHANGED, soon); removeEventListener('online', back); document.removeEventListener('visibilitychange', back) }
   }, [ready, cloud.on, syncNow])
-  const connect = useCallback((link: string) => {
-    try {
-      const known = secret()
-      if (known && !link.trim().endsWith(known) && !confirm('Dieses Gerät ist schon mit einem anderen Archiv-Link verbunden. Den neuen Link verwenden?')) return
-      join(link)
-      setCloud({ on: true, busy: '', error: '', at: null })
-      setTab('Archiv')
-      if (known) void syncNow()
-    } catch (e) { setMessage({ text: (e as Error).message, bad: true }) }
-  }, [syncNow])
-  const disconnect = () => {
-    if (!confirm('Dieses Gerät vom Online-Archiv trennen? Was schon hier liegt, bleibt. Zum Verbinden brauchst du wieder den Archiv-Link.')) return
-    leave()
-    setCloud({ on: false, busy: '', error: '', at: null })
+  const share = (on: boolean) => {
+    turn(on)
+    setCloud({ on: isOn(), busy: '', error: '', at: null })
+    if (on) return
     setArchive((old) => old.filter((e) => !remote.has(e.id)))
     setRemote(new Set())
   }
@@ -216,19 +206,11 @@ export function App() {
     }
   }, [])
   useEffect(() => {
-    const linked = () => {
-      if (!location.hash.startsWith(ARCHIVE_KEY)) return false
-      const link = location.hash
-      history.replaceState(null, '', location.pathname) // Das Geheimnis soll nicht im Verlauf stehen bleiben.
-      connect(link)
-      return true
-    }
-    linked()
     void receive()
-    const on = () => { if (linked()) return; if (location.hash.startsWith(LINK_KEY)) void receive(); else if (wantsDocs()) setTab('Doku') }
+    const on = () => { if (location.hash.startsWith(LINK_KEY)) void receive(); else if (wantsDocs()) setTab('Doku') }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
-  }, [receive, connect])
+  }, [receive])
 
   const pickFastest = (s: Session) => {
     setStored(null)
@@ -301,10 +283,10 @@ export function App() {
           if (tab !== 'Lambda') setTab('Dashboard')
         }
         setMessage({ text: `${f.name}: ${s.channels.length} Kanäle, ${s.laps.length === 1 ? s.laps[0]!.label : `${s.laps.length} Runden`}. ${twin ? 'War schon im Archiv.' : 'Im Archiv gespeichert.'} ${s.notes.join(' ')}`, bad: false })
-        if (twin) continue
+        if (twin && !isGone(twin.id)) continue // Online gelöscht: erneutes Öffnen lädt sie wieder hoch.
         try {
           const e = await saveSession(s)
-          known = [...known, e]
+          known = [...known.filter((o) => o.id !== e.id), e]
           setArchive((old) => [...old.filter((o) => o.id !== e.id), e])
         } catch { setMessage({ text: `${f.name} ist geöffnet, passt aber nicht mehr in den Browser-Speicher und fehlt nach dem Neuladen. Lösche im Archiv, was du nicht mehr brauchst.`, bad: true }) }
       } catch (e) {
@@ -328,7 +310,7 @@ export function App() {
     setChoice((old) => old.filter((c) => !s.laps.some((l) => l.id === c.lapId)))
   }
   const erase = async (e: Entry) => {
-    if (!confirm(`„${e.name}“ endgültig ${cloud.on ? 'auf allen Geräten' : 'aus dem Archiv dieses Browsers'} löschen? Die Originaldatei und das eingetragene Setup bleiben erhalten.`)) return
+    if (!confirm(`„${e.name}“ endgültig ${cloud.on ? 'online und auf diesem Gerät' : 'aus dem Archiv dieses Browsers'} löschen? Die Originaldatei und das eingetragene Setup bleiben erhalten.`)) return
     try {
       await removeSession(e.id)
       close(e)
@@ -545,7 +527,7 @@ export function App() {
           </div>
         )}
         {tab === 'Doku' ? <Suspense fallback={<p className="status">Dokumentation wird geladen</p>}><Docs /></Suspense> : tab === 'Archiv' ? (
-          <ArchiveView archive={archive} remote={remote} cloud={cloud} onConnect={connect} onDisconnect={disconnect} onSync={() => void syncNow()} open={new Set(raw.map((s) => s.id))} setups={setups} onOpen={(e) => void openStored(e, 'Dashboard')} onSetup={(e) => void openStored(e, 'Setup')} onDelete={(e) => void erase(e)} />
+          <ArchiveView archive={archive} remote={remote} cloud={cloud} onShare={share} onSync={() => void syncNow()} open={new Set(raw.map((s) => s.id))} setups={setups} onOpen={(e) => void openStored(e, 'Dashboard')} onSetup={(e) => void openStored(e, 'Setup')} onDelete={(e) => void erase(e)} />
         ) : tab === 'Dashboard' && report ? (
           <Dashboard last={report === live && entry && entry.source !== 'demo' ? <LastRun now={entry} then={previous} setups={setups} onSetup={() => setTab('Setup')} onOpen={(e) => void openStored(e, 'Dashboard')} onTake={() => take(before)} /> : null}
             report={report} saved={saved} stored={report !== live} limits={limits} setLimits={(l) => { setLimitsState(l); saveLimits(l) }} hasSource={!!source}
@@ -554,7 +536,7 @@ export function App() {
         ) : !view || !ref ? (
           <div className="start">
             <h2>{raw.length ? 'Wähle links eine Runde aus.' : 'Öffne eine Messung, um loszulegen.'}</h2>
-            <p>MoTeC-Logdateien (.ld) und CSV-Exporte lassen sich auch hierher ziehen. {cloud.on ? 'Sie landen verschlüsselt im Online-Archiv und sind auf allen verbundenen Geräten zu sehen.' : 'Die Daten bleiben in diesem Browser und werden nirgendwohin übertragen.'}</p>
+            <p>MoTeC-Logdateien (.ld) und CSV-Exporte lassen sich auch hierher ziehen. {cloud.on ? 'Sie landen im offenen Online-Archiv: Jeder, der diese Adresse kennt, kann sie sehen.' : 'Die Daten bleiben in diesem Browser und werden nirgendwohin übertragen.'}</p>
             <p><a href="#doku/projekt">Zur Dokumentation</a></p>
           </div>
         ) : tab === 'Setup' ? <SetupView key={runKey(entry!) + taken} now={entry!} then={previous} setups={setups} onChange={setValues} onTake={() => take(before)} />

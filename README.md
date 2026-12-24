@@ -60,18 +60,18 @@ Der Reiter „Fahrer“ (Beta) spielt die Runde mit Motorrad und Fahrer ab. Ohne
 
 `beispieldaten/`, `ergebnisse/`, `.ld`- und `.rsk`-Dateien sind von Git ausgeschlossen. Das Repo enthält keine echten Messungen, alle Tests laufen mit künstlichen Daten.
 
-Jede geöffnete Messung bleibt im Archiv (IndexedDB des Browsers), bis sie dort gelöscht wird. „×“ in der Seitenleiste schließt sie nur. Setups und Geometriemaße liegen im localStorage desselben Browsers. Ohne Online-Archiv verlässt nichts dieses Gerät. Originaldateien immer aufbewahren.
+Jede geöffnete Messung bleibt im Archiv (IndexedDB des Browsers), bis sie dort gelöscht wird. „×“ in der Seitenleiste schließt sie nur. Setups und Geometriemaße liegen im localStorage desselben Browsers. Ist das Online-Archiv eingeschaltet, liegt eine Kopie online. Originaldateien immer aufbewahren.
 
 ### Online-Archiv
 
-Mit dem Archiv-Link sind Messungen, Setups, Formeln und gesicherte Auswertungen auf jedem Gerät zu sehen. Eine Anmeldung gibt es nicht: Den Link einmal je Gerät öffnen, im Reiter „Archiv“ zeigt „Weiteres Gerät verbinden“ ihn als QR-Code.
+Messungen, Setups, Formeln und gesicherte Auswertungen sind auf jedem Gerät zu sehen, das die Adresse der App öffnet.
 
-- **Der Link ist der Schlüssel.** Wer ihn hat, kann alles sehen, ändern und löschen. Geht er verloren, lassen sich die Daten online nicht mehr lesen.
-- Der Browser packt und verschlüsselt alles vor dem Hochladen (AES-256-GCM). Das Geheimnis steht hinter dem `#` und wird nicht übertragen. Der Server sieht Zufallskennung, Größe und Zeitpunkt, nicht den Inhalt.
+- **Das Archiv ist bewusst offen.** Es gibt weder Anmeldung noch Schlüssel: Wer die Adresse kennt, kann alles ansehen, ändern und löschen, auch Fahrername, Strecke und Setups. Die Seite bittet Suchmaschinen, sie nicht aufzunehmen; ein Zugriffsschutz ist das nicht.
+- Geöffnete Dateien werden automatisch hochgeladen. Im Reiter „Archiv“ lässt sich das je Gerät ausschalten.
 - Neue Geräte laden erst das Verzeichnis, eine Messung erst beim Öffnen. Ohne Netz wird mit der eigenen Kopie weitergearbeitet und später abgeglichen.
-- Haben zwei Geräte dasselbe geändert, gilt bei Setups je Ausfahrt die jüngere Änderung. Löschen gilt auf allen Geräten.
+- Online gelöschte Messungen bleiben auf Geräten, die schon eine Kopie haben. Die Datei erneut zu öffnen lädt sie wieder hoch.
+- Haben zwei Geräte dasselbe geändert, gilt die jüngere Änderung, bei Setups einzeln je Ausfahrt.
+- Alles aus dem Archiv gilt als fremd und wird vor dem Benutzen auf Form und Größe geprüft.
 - Platz: höchstens 4,5 GB, eine Datei wird meist auf wenige MB gepackt.
-
-Link erzeugen oder austauschen: `node scripts/archiv-link.ts` (mit `--neu` wird der alte ungültig), danach `npm run deploy`. Der Link steht dann in `ARCHIV-LINK.txt`, die nicht ins Repo gehört.
 
 Der Link aufs Handy trägt die Auswertung hinter dem `#`; diesen Teil überträgt der Browser nicht an den Server. Wer den Link hat, kann die Auswertung lesen.

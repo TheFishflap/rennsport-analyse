@@ -56,8 +56,8 @@ Quellen: [Software Overview](https://2d-datarecording.com/software-overview/) (n
 | Lambda-Abgleich je Zylinder, Export für M1 Tune | Da | Wunsch außerhalb des 2D-Umfangs |
 | Export Excel, MF4, MATLAB, DIAdem, RPC III, WAV | Offen | |
 | Messungen verbinden ° | Offen | |
-| Verwaltung nach Veranstaltung, Datenblatt je Messung, Laufleistung ° | Teil | Archiv und Setup auf allen Geräten über das verschlüsselte Online-Archiv; Laufleistung fehlt |
-| Benutzerverwaltung ° | Offen | bisher ein gemeinsamer Archiv-Link ohne Benutzer und Rechte |
+| Verwaltung nach Veranstaltung, Datenblatt je Messung, Laufleistung ° | Teil | Archiv und Setup auf allen Geräten über das offene Online-Archiv; Laufleistung fehlt |
+| Benutzerverwaltung ° | Offen | das Online-Archiv ist bisher bewusst für alle offen |
 | Skripte, Stapelverarbeitung | Offen | |
 
 ## Geräte
@@ -110,7 +110,7 @@ Ein Bewegungssensor misst keine Position. Reines Integrieren liegt schon nach we
 
 1. **Karte auslesen (da).**
 2. **Abruf in der Box:** Geräte laden ihre Aufnahme per WLAN, sobald der Motor steht. Im Rennen der schnellste Weg, der während der Fahrt ohne Funk auskommt.
-3. **Live-Ansicht für private Tests:** Sammler am Motorrad, Mobilfunk, Anzeige für das Team. Kann den Archiv-Link als Zugang nutzen. Im Rennen in mehreren Serien verboten, Einzelheiten in [FORSCHUNG.md](FORSCHUNG.md#live-übertragung).
+3. **Live-Ansicht für private Tests:** Sammler am Motorrad, Mobilfunk, Anzeige für das Team. Kann ins Online-Archiv schreiben. Im Rennen in mehreren Serien verboten, Einzelheiten in [FORSCHUNG.md](FORSCHUNG.md#live-übertragung).
 
 ### Sensoren am Fahrer (Stand 19.12.2026)
 

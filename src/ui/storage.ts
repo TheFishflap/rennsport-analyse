@@ -5,7 +5,7 @@ import { defaultLimits, type Limits, type Report } from '../core/findings.ts'
 import { decodeReport, encodeReport } from '../core/report.ts'
 import { entryOf, type Entry, type SetupValues } from '../core/setup.ts'
 import type { Rider } from '../core/geometry.ts'
-import type { Stamped } from '../core/vault.ts'
+import type { Stamped } from '../core/archive.ts'
 import { parseTrimTable, type TrimTable } from '../core/formats/trim.ts'
 
 export function importFile(file: File): Promise<Session> {
@@ -61,7 +61,7 @@ async function run<T>(mode: IDBTransactionMode, f: (t: IDBTransaction) => IDBReq
 export const loadArchive = () => run<Entry[]>('readonly', (t) => t.objectStore('index').getAll())
 export const loadLocal = (id: string) => run<Session | undefined>('readonly', (t) => t.objectStore('sessions').get(id))
 export const dropLocal = (id: string) => run('readwrite', (t) => { t.objectStore('index').delete(id); return t.objectStore('sessions').delete(id) })
-/** Löscht die Messung hier und beim nächsten Abgleich überall. */
+/** Löscht die Messung hier und beim nächsten Abgleich online. */
 export async function removeSession(id: string) {
   await dropLocal(id)
   syncState.set(id, { ...syncState.get(id), gone: true })

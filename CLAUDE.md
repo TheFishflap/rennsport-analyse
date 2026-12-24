@@ -15,12 +15,13 @@ Web-App zur Auswertung und Simulation von Motorsport-Messdaten. Oberfläche und 
 - `doku.ts` übersetzt README, Fahrplan, Forschungsstand, Reglement und Firmware-Anleitung beim Bauen für den Reiter „Doku“ (`Docs.tsx`). Nur die `.md`-Dateien pflegen. Verweise relativ schreiben, kein rohes HTML.
 - `firmware/` PlatformIO-Projekt für M5Stack Capsule v1.1. Blockformat in `main.cpp` und `rsk.ts` immer gemeinsam ändern.
 - `worker/index.ts` Cloudflare Worker, nur `/api/*`, mit dem Online-Archiv als Durable Object (SQLite). Alles andere sind statische Dateien aus `dist/`.
-- Online-Archiv: `src/core/vault.ts` packt und verschlüsselt, `src/ui/cloud.ts` gleicht ab, `src/ui/storage.ts` ist die Kopie auf dem Gerät. Neue gemeinsame Einstellungen in `SHARED` eintragen.
+- Online-Archiv: `src/core/archive.ts` packt und prüft, `src/ui/cloud.ts` gleicht ab, `src/ui/storage.ts` ist die Kopie auf dem Gerät. Neue gemeinsame Einstellungen in `SHARED` eintragen.
 
 ## Regeln
 - Format in `report.ts` geändert: `VERSION` erhöhen und alte Links weiter lesen können. Der Link muss unter 2.900 Zeichen bleiben (QR-Code), Inhalte aus Links gelten als fremd und werden geprüft.
-- Das Repo ist öffentlich. Messdaten und daraus abgelesene Werte eines Teams nie committen, nie hochladen, auch nicht in Tests oder Commit-Texten. `beispieldaten/`, `ergebnisse/` und `*.ld` sind ignoriert.
-- Auf den Server kommt nur, was `vault.ts` vorher verschlüsselt hat. Zugang ist der Archiv-Link, bewusst ohne Anmeldung. Den Link (`ARCHIV-LINK.txt`) nie committen oder protokollieren.
+- Das Repo ist öffentlich. Messdaten und daraus abgelesene Werte eines Teams nie committen, auch nicht in Tests oder Commit-Texten. `beispieldaten/`, `ergebnisse/` und `*.ld` sind ignoriert.
+- Das Online-Archiv ist auf Wunsch des Nutzers offen (lesen, schreiben, löschen ohne Anmeldung). Alles daraus gilt als fremd: neue Felder in `archive.ts` prüfen. Hochladen tut nur der Browser des Nutzers, nie Claude.
+- Die Website ist nicht gelistet: `noindex` in `public/_headers` und im Worker behalten, die Adresse nicht ins Repo schreiben.
 - Wrangler statt `@cloudflare/vite-plugin`: Das Plugin ab v2 liest keine `wrangler.jsonc` mehr und verlangt das `cf`-Werkzeug.
 - Importe mit Endung `.ts`/`.tsx`, dadurch läuft der Kern auch direkt mit `node`.
 

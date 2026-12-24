@@ -2,12 +2,12 @@ import { DurableObject } from 'cloudflare:workers'
 
 /*
  * Cloudflare Worker. Die App selbst sind statische Dateien; hier landen nur /api/*-Aufrufe.
- * Das Online-Archiv nimmt nur Aufrufe mit dem Ausweis aus dem Archiv-Link an und speichert Blöcke, die der
- * Browser verschlüsselt hat (src/core/vault.ts). Der Schlüssel kommt hier nie an.
+ * Das Online-Archiv ist bewusst offen: Jeder darf lesen, schreiben und löschen. Hier werden nur Größe und
+ * Kennungen begrenzt, den Inhalt prüft die App beim Lesen (src/core/archive.ts).
  */
-interface Env { ARCHIVE: DurableObjectNamespace<Archive>; /** SHA-256 des Ausweises, siehe scripts/archiv-link.ts. */ ARCHIVE_HASH: string }
+interface Env { ARCHIVE: DurableObjectNamespace<Archive> }
 
-const NO_STORE = { 'cache-control': 'no-store' }
+const NO_STORE = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow, noarchive', 'x-content-type-options': 'nosniff' }
 const fail = (status: number, error: string) => Response.json({ error }, { status, headers: NO_STORE })
 const MAX_PART = 1_500_000
 const MAX_HEAD = 200_000
@@ -19,10 +19,7 @@ export default {
     const { pathname } = new URL(request.url)
     if (pathname === '/api/status') return Response.json({ ok: true }, { headers: NO_STORE })
     if (pathname !== '/api/archiv' && !pathname.startsWith('/api/archiv/')) return fail(404, 'Nicht gefunden')
-    const token = /^Bearer ([\w-]{43})$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? ''
-    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map((b) => b.toString(16).padStart(2, '0')).join('')
-    if (!token || hash !== env.ARCHIVE_HASH) return fail(403, 'Dieser Archiv-Link gilt nicht (mehr).')
-    return env.ARCHIVE.get(env.ARCHIVE.idFromName(hash)).fetch(request)
+    return env.ARCHIVE.get(env.ARCHIVE.idFromName('offen')).fetch(request)
   },
 } satisfies ExportedHandler<Env>
 

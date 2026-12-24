@@ -13,9 +13,6 @@ beispieldaten/
 *.rsk
 ergebnisse/
 
-# Zugang zum Online-Archiv
-ARCHIV-LINK.txt
-
 # Firmware-Build
 .pio/
 
